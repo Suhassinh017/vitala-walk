@@ -1,11 +1,11 @@
 {
-  "name": "Vitala",
-  "short_name": "Vitala",
+  "name": "RaahMove",
+  "short_name": "RaahMove",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f4fa",
   "theme_color": "#191930",
-  "description": "Vitala daily movement, workout routes and food journal.",
+  "description": "RaahMove daily movement, workout routes and food journal.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

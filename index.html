@@ -23,7 +23,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Vitala daily movement, workout routes and food journal.">
+  <meta name="description" content="RaahMove daily movement, workout routes and food journal.">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -40,17 +40,17 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Vitala">
+  <meta name="apple-mobile-web-app-title" content="RaahMove">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>Vitala</title>
+  <title>RaahMove</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body style="background:#f4f4fa;margin:0">
-  <div id="loading" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#191930;font:600 17px system-ui"><img src="icons/Icon-192.png" width="76" height="76" style="border-radius:20px;margin:auto" alt=""><p>Opening Vitala…</p></div>
+  <div id="loading" style="position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#191930;font:600 17px system-ui"><img src="icons/Icon-192.png" width="76" height="76" style="border-radius:20px;margin:auto" alt=""><p>Opening RaahMove…</p></div>
   <script>
     const loading = document.querySelector('#loading');
     window.addEventListener('flutter-first-frame', () => loading.remove(), {once:true});
@@ -89,13 +89,13 @@
       const headers={apikey:'sb_publishable_bsCHTEqE2zRDJAo5SDPMVw_Y916xN0R',Authorization:'Bearer '+hash.get('access_token'),'Content-Type':'application/json'};
       const card=document.createElement('main');
       card.style.cssText='margin:10vh auto;padding:28px;max-width:420px;color:#191930;font:16px/1.5 system-ui';
-      card.innerHTML='<strong style="color:#5644d1">VITALA ID</strong><h1>Reset password</h1><p role="status">Checking your link…</p><form hidden><label>New password<input type="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" autocomplete="new-password" minlength="8" required></label><button>Save password</button></form><a href="./">Open Vitala</a>';
+      card.innerHTML='<strong style="color:#5644d1">RAAHMOVE ID</strong><h1>Reset password</h1><p role="status">Checking your link…</p><form hidden><label>New password<input type="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" autocomplete="new-password" minlength="8" required></label><button>Save password</button></form><a href="./">Open RaahMove</a>';
       document.body.appendChild(card);
       const msg=card.querySelector('p'),form=card.querySelector('form'),button=card.querySelector('button');
       const [pw,again]=card.querySelectorAll('input');
       for(const el of [pw,again,button]) el.style.cssText='display:block;box-sizing:border-box;width:100%;margin:6px 0 18px;padding:15px;border:1px solid #d7d4ef;border-radius:16px;font:inherit';
       button.style.background='#5644d1';button.style.color='white';
-      const expired='This link is invalid or expired. Open Vitala and request a fresh password reset.';
+      const expired='This link is invalid or expired. Open RaahMove and request a fresh password reset.';
       fetch(endpoint+'/user',{headers,cache:'no-store',redirect:'error'}).then(async r=>{
         if(!r.ok){msg.textContent=expired;return;}
         const user=await r.json();
@@ -111,7 +111,7 @@
           const r=await fetch(endpoint+'/user',{method:'PUT',headers,redirect:'error',body:JSON.stringify({password:pw.value})});
           if(!r.ok){msg.textContent=r.status===401||r.status===403?expired:'Choose a different, stronger password or request a fresh link.';return;}
           form.reset();form.hidden=true;
-          msg.textContent='Password updated. Open Vitala and sign in with your new password.';
+          msg.textContent='Password updated. Open RaahMove and sign in with your new password.';
           fetch(endpoint+'/logout?scope=local',{method:'POST',headers,keepalive:true,redirect:'error'}).catch(()=>{});
         }catch(_){msg.textContent='Connection interrupted. Try signing in or request a fresh link.';}
         finally{button.disabled=false;}
@@ -122,9 +122,9 @@
       history.replaceState(null, '', location.pathname);
       const box = document.createElement('main');
       box.style.cssText='max-width:420px;margin:15vh auto;padding:32px;font:18px/1.5 system-ui;color:#171831';
-      box.innerHTML='<strong style="color:#5948cf">VITALA ID</strong><h1></h1><p></p><a href="./" style="display:block;text-align:center;background:#5948cf;color:white;border-radius:28px;padding:14px;text-decoration:none">Open Vitala</a>';
-      box.querySelector('h1').textContent=failed?'Check your link':'Continue to Vitala';
-      box.querySelector('p').textContent=failed?'This link may have expired or already been used. Try signing in or request a fresh link.':'Select Sign in and use the email and password you chose. If you installed Vitala, you can return to it from your Home Screen.';
+      box.innerHTML='<strong style="color:#5948cf">RAAHMOVE ID</strong><h1></h1><p></p><a href="./" style="display:block;text-align:center;background:#5948cf;color:white;border-radius:28px;padding:14px;text-decoration:none">Open RaahMove</a>';
+      box.querySelector('h1').textContent=failed?'Check your link':'Continue to RaahMove';
+      box.querySelector('p').textContent=failed?'This link may have expired or already been used. Try signing in or request a fresh link.':'Select Sign in and use the email and password you chose. If you installed RaahMove, you can return to it from your Home Screen.';
       document.body.appendChild(box);
       return;
     }
