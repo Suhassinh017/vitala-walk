@@ -1,11 +1,11 @@
 {
-  "name": "RaahMove",
-  "short_name": "RaahMove",
+  "name": "Velor",
+  "short_name": "Velor",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f4fa",
   "theme_color": "#191930",
-  "description": "RaahMove daily movement, workout routes and food journal.",
+  "description": "Velor daily movement, workout routes and food journal.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
