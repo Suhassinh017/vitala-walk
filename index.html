@@ -78,7 +78,26 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+  (() => {
+    const query = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const failed = query.has('error') || hash.has('error') || hash.has('error_code');
+    if (failed || query.has('code') || hash.has('access_token')) {
+      history.replaceState(null, '', location.pathname);
+      const box = document.createElement('main');
+      box.style.cssText='max-width:420px;margin:15vh auto;padding:32px;font:18px/1.5 system-ui;color:#171831';
+      box.innerHTML='<strong style="color:#5948cf">VITALA ID</strong><h1></h1><p></p><a href="./" style="display:block;text-align:center;background:#5948cf;color:white;border-radius:28px;padding:14px;text-decoration:none">Open Vitala</a>';
+      box.querySelector('h1').textContent=failed?'Check your link':'Continue to Vitala';
+      box.querySelector('p').textContent=failed?'This link may have expired or already been used. Try signing in or request a fresh link.':'Select Sign in and use the email and password you chose. If you installed Vitala, you can return to it from your Home Screen.';
+      document.body.appendChild(box);
+      return;
+    }
+    const script=document.createElement('script');
+    script.src='flutter_bootstrap.js';
+    document.body.appendChild(script);
+  })();
+  </script>
 </body>
 </html>
 
