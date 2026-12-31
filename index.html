@@ -89,7 +89,7 @@
       const headers={apikey:'sb_publishable_bsCHTEqE2zRDJAo5SDPMVw_Y916xN0R',Authorization:'Bearer '+hash.get('access_token'),'Content-Type':'application/json'};
       const card=document.createElement('main');
       card.style.cssText='margin:10vh auto;padding:28px;max-width:420px;color:#191930;font:16px/1.5 system-ui';
-      card.innerHTML='<strong style="color:#5644d1">VELOR ID</strong><h1>Reset password</h1><p role="status">Checking your link…</p><form hidden><label>New password<input type="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" autocomplete="new-password" minlength="8" required></label><button>Save password</button></form><a href="./">Open Velor</a>';
+      card.innerHTML='<strong style="color:#5644d1">VELOR ID</strong><h1>Reset password</h1><p role="status">Checking your link…</p><form hidden><label>New password<input type="password" autocomplete="new-password" minlength="12" required></label><label>Confirm password<input type="password" autocomplete="new-password" minlength="12" required></label><button>Save password</button></form><a href="./">Open Velor</a>';
       document.body.appendChild(card);
       const msg=card.querySelector('p'),form=card.querySelector('form'),button=card.querySelector('button');
       const [pw,again]=card.querySelectorAll('input');
@@ -99,7 +99,7 @@
       fetch(endpoint+'/user',{headers,cache:'no-store',redirect:'error'}).then(async r=>{
         if(!r.ok){msg.textContent=expired;return;}
         const user=await r.json();
-        msg.textContent='Choose at least 8 characters for '+user.email+'.';
+        msg.textContent='Breach check shares five hash characters with Have I Been Pwned. Choose at least 12 characters for '+user.email+'.';
         form.hidden=false;
       }).catch(()=>msg.textContent='Could not check the link. Check your connection and request a new link.');
       form.onsubmit=async e=>{
@@ -108,7 +108,16 @@
         if(pw.value!==again.value){msg.textContent='Passwords do not match.';return;}
         button.disabled=true;
         try{
-          const r=await fetch(endpoint+'/user',{method:'PUT',headers,redirect:'error',body:JSON.stringify({password:pw.value})});
+          const candidate=pw.value;
+          if(candidate.length<12){msg.textContent='Choose at least 12 characters.';return;}
+          const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(candidate))),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+          const check=await fetch('https://api.pwnedpasswords.com/range/'+hash.slice(0,5),{headers:{'Add-Padding':'true'},referrerPolicy:'no-referrer',credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+          if(!check.ok)throw Error();
+          const hits=(await check.text()).trim().split(/\r?\n/);
+          if(!hits.every(line=>/^[A-F0-9]{35}:\d+$/i.test(line))||!hits.some(line=>Number(line.slice(36))>0))throw Error();
+          if(hits.some(line=>line.slice(0,35).toUpperCase()===hash.slice(5)&&Number(line.slice(36))>0)){msg.textContent='This password appeared in a breach. Choose another.';return;}
+          if(candidate!==pw.value||candidate!==again.value)return;
+          const r=await fetch(endpoint+'/user',{method:'PUT',headers,redirect:'error',body:JSON.stringify({password:candidate})});
           if(!r.ok){msg.textContent=r.status===401||r.status===403?expired:'Choose a different, stronger password or request a fresh link.';return;}
           form.reset();form.hidden=true;
           msg.textContent='Password updated. Open Velor and sign in with your new password.';
