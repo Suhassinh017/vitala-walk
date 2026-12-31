@@ -83,6 +83,41 @@
     const query = new URLSearchParams(location.search);
     const hash = new URLSearchParams(location.hash.slice(1));
     const failed = query.has('error') || hash.has('error') || hash.has('error_code');
+    if (!failed && hash.get('type')==='recovery' && hash.has('access_token')) {
+      history.replaceState(null,'',location.pathname);
+      const endpoint='https://zjdqisdmvwvhuyhcktrk.supabase.co/auth/v1';
+      const headers={apikey:'sb_publishable_bsCHTEqE2zRDJAo5SDPMVw_Y916xN0R',Authorization:'Bearer '+hash.get('access_token'),'Content-Type':'application/json'};
+      const card=document.createElement('main');
+      card.style.cssText='margin:10vh auto;padding:28px;max-width:420px;color:#191930;font:16px/1.5 system-ui';
+      card.innerHTML='<strong style="color:#5644d1">VITALA ID</strong><h1>Reset password</h1><p role="status">Checking your link…</p><form hidden><label>New password<input type="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" autocomplete="new-password" minlength="8" required></label><button>Save password</button></form><a href="./">Open Vitala</a>';
+      document.body.appendChild(card);
+      const msg=card.querySelector('p'),form=card.querySelector('form'),button=card.querySelector('button');
+      const [pw,again]=card.querySelectorAll('input');
+      for(const el of [pw,again,button]) el.style.cssText='display:block;box-sizing:border-box;width:100%;margin:6px 0 18px;padding:15px;border:1px solid #d7d4ef;border-radius:16px;font:inherit';
+      button.style.background='#5644d1';button.style.color='white';
+      const expired='This link is invalid or expired. Open Vitala and request a fresh password reset.';
+      fetch(endpoint+'/user',{headers,cache:'no-store',redirect:'error'}).then(async r=>{
+        if(!r.ok){msg.textContent=expired;return;}
+        const user=await r.json();
+        msg.textContent='Choose at least 8 characters for '+user.email+'.';
+        form.hidden=false;
+      }).catch(()=>msg.textContent='Could not check the link. Check your connection and request a new link.');
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        if(button.disabled||form.hidden)return;
+        if(pw.value!==again.value){msg.textContent='Passwords do not match.';return;}
+        button.disabled=true;
+        try{
+          const r=await fetch(endpoint+'/user',{method:'PUT',headers,redirect:'error',body:JSON.stringify({password:pw.value})});
+          if(!r.ok){msg.textContent=r.status===401||r.status===403?expired:'Choose a different, stronger password or request a fresh link.';return;}
+          form.reset();form.hidden=true;
+          msg.textContent='Password updated. Open Vitala and sign in with your new password.';
+          fetch(endpoint+'/logout?scope=local',{method:'POST',headers,keepalive:true,redirect:'error'}).catch(()=>{});
+        }catch(_){msg.textContent='Connection interrupted. Try signing in or request a fresh link.';}
+        finally{button.disabled=false;}
+      };
+      return;
+    }
     if (failed || query.has('code') || hash.has('access_token')) {
       history.replaceState(null, '', location.pathname);
       const box = document.createElement('main');
